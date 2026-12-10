@@ -11,6 +11,7 @@ find_package(Threads REQUIRED)
 add_executable(processor
     main.cpp
     producer/producer.cpp
+    consumer/consumer.cpp
 )
 
 target_include_directories(processor PRIVATE
