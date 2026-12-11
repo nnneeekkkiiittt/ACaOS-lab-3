@@ -29,11 +29,11 @@ bool Producer::run() {
 
         if (chunk.data.size() == chunk_size) {
             if (!q.push(move(chunk))) return false;
-        }
 
         chunk_id++;
 
         chunk = Chunk{chunk_id, {}};
+        }
 
     }
 
@@ -45,7 +45,7 @@ bool Producer::run() {
     }
 
     if (!chunk.data.empty()) {
-        if (!q.push(chunk)) return false;
+        if (!q.push(move(chunk))) return false;
     }
 
     q.close();

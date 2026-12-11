@@ -12,6 +12,7 @@ add_executable(processor
     main.cpp
     producer/producer.cpp
     consumer/consumer.cpp
+    parser/parser.cpp
 )
 
 target_include_directories(processor PRIVATE

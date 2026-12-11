@@ -82,6 +82,18 @@ int main(int argc, char* argv[]) {
             consumer_thread.join();
         }
 
+        int total_valid = 0;
+        int total_invalid = 0;
+
+        for (Consumer& consumer : consumers) {
+            total_valid += consumer.getValidContacts();
+            total_invalid += consumer.getInvalidContacts();
+        }
+
+        cout << "\nProcessing completed successfully" << endl;
+        cout << "Valid contacts: " << total_valid << endl;
+        cout << "Invalid contacts: " << total_invalid << endl;
+
         if (!producer_success) {
             return 1;
         }
