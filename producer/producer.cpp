@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 
 using namespace std;
 
@@ -30,13 +31,10 @@ bool Producer::run() {
         if (chunk.data.size() == chunk_size) {
             if (!q.push(move(chunk))) return false;
 
-        chunk_id++;
-
-        chunk = Chunk{chunk_id, {}};
+            chunk_id++;
+            chunk = Chunk{chunk_id, {}};
         }
-
     }
-
 
     if (input.bad()) {
         cerr << "An error occurred while reading the file " << file_path << endl;
@@ -49,6 +47,5 @@ bool Producer::run() {
     }
 
     q.close();
-
     return true;
 }

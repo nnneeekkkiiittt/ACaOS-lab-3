@@ -1,4 +1,3 @@
-#include <blocking_queue/blocking_queue.hpp>
 #include <stdexcept>
 
 template <typename T>

@@ -1,7 +1,9 @@
 #include <blocking_queue/blocking_queue.hpp>
 #include <models/chunk.hpp>
+#include <models/chunk_result.hpp>
 #include <producer/producer.hpp>
 #include <consumer/consumer.hpp>
+#include <aggregator/aggregator.hpp>
 
 #include <charconv>
 #include <cstddef>
@@ -20,13 +22,13 @@ size_t parseSize(const char* arg, const string& name) {
     string input(arg);
     size_t value = 0;
 
-    auto [ptr, error] = from_chars( // из чаров читаем size
+    auto [ptr, error] = from_chars(
         input.data(),
         input.data() + input.size(),
         value
     );
 
-    if (error != errc{} || ptr != input.data() + input.size() || value == 0) { // errc - ошибка каста
+    if (error != errc{} || ptr != input.data() + input.size() || value == 0) {
         throw invalid_argument(name + " must be a positive integer");
     }
 
@@ -43,19 +45,20 @@ int main(int argc, char* argv[]) {
     try {
         string input_path = argv[1];
 
-        size_t queue_capacity =
-            parseSize(argv[2], "Queue capacity");
-
-        size_t consumer_count =
-            parseSize(argv[3], "Consumer count");
+        size_t queue_capacity = parseSize(argv[2], "Queue capacity");
+        size_t consumer_count = parseSize(argv[3], "Consumer count");
 
         const size_t chunk_size = 100;
 
         blockingQueue<Chunk> task_queue(queue_capacity);
+        blockingQueue<ChunkResult> result_queue(queue_capacity);
 
         mutex mut;
 
         Producer producer(input_path, task_queue, chunk_size);
+        Aggregator aggregator(result_queue);
+
+        thread aggregator_thread(&Aggregator::run, &aggregator);
 
         vector<thread> consumers_thread;
         vector<Consumer> consumers;
@@ -63,13 +66,20 @@ int main(int argc, char* argv[]) {
         consumers_thread.reserve(consumer_count);
 
         for (size_t i = 0; i < consumer_count; ++i) {
-            Consumer consumer(static_cast<int>(i + 1), task_queue, mut);
+            Consumer consumer(
+                static_cast<int>(i + 1),
+                task_queue,
+                result_queue,
+                mut
+            );
+
             consumers.push_back(consumer);
-            };
+        }
 
         for (Consumer& consumer : consumers) {
             consumers_thread.push_back(thread(&Consumer::run, &consumer));
         }
+
         bool producer_success = false;
 
         thread producer_thread([&] {
@@ -78,30 +88,26 @@ int main(int argc, char* argv[]) {
 
         producer_thread.join();
 
-        for (auto& consumer_thread : consumers_thread) {
+        for (thread& consumer_thread : consumers_thread) {
             consumer_thread.join();
         }
 
-        int total_valid = 0;
-        int total_invalid = 0;
-
-        for (Consumer& consumer : consumers) {
-            total_valid += consumer.getValidContacts();
-            total_invalid += consumer.getInvalidContacts();
-        }
-
-        cout << "\nProcessing completed successfully" << endl;
-        cout << "Valid contacts: " << total_valid << endl;
-        cout << "Invalid contacts: " << total_invalid << endl;
+        result_queue.close();
+        aggregator_thread.join();
 
         if (!producer_success) {
+            cerr << "Processing failed" << endl;
             return 1;
         }
 
-        cout << "Processing completed successfully\n";
+        cout << "\nProcessing completed successfully" << endl;
+        cout << "Valid contacts: " << aggregator.getValidContacts() << endl;
+        cout << "Invalid contacts: " << aggregator.getInvalidContacts() << endl;
+        cout << "Unique surnames: " << aggregator.getUniqueSecondNames() << endl;
+        cout << "Unique phone numbers: " << aggregator.getUniquePhones() << endl;
     }
     catch (const exception& e) {
-        cerr << "Error: " << e.what() << '\n';
+        cerr << "Error: " << e.what() << endl;
         return 1;
     }
 
