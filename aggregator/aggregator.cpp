@@ -32,14 +32,6 @@ void Aggregator::mergeResult(ChunkResult& result) {
             contacts.push_back(move(contact));
         }
     }
-
-    for (auto& entry : result.phone_index) {
-        vector<Contact>& contacts = phone_index[entry.first];
-
-        for (Contact& contact : entry.second) {
-            contacts.push_back(move(contact));
-        }
-    }
 }
 
 int Aggregator::getValidContacts() const {
@@ -99,32 +91,6 @@ bool Aggregator::saveIndexes(string& file_path) const {
 
     output << "======================================" << endl;
 
-    vector<string> phone_numbers;
-
-    for (const auto& entry : phone_index) {
-        phone_numbers.push_back(entry.first);
-    }
-
-    sort(phone_numbers.begin(), phone_numbers.end());
-
-    output << "========== INDEX BY PHONE ==========" << endl;
-
-    for (const string& phone : phone_numbers) {
-        const vector<Contact>& contacts = phone_index.at(phone);
-
-        output << phone << " (" << contacts.size() << "):" << endl;
-
-        for (const Contact& contact : contacts) {
-            output << "    "
-                   << contact.second_name << "; "
-                   << contact.first_name << "; "
-                   << contact.patronymic << endl;
-        }
-
-        output << endl;
-    }
-
-    output << "====================================" << endl;
 
     return output.good();
 }

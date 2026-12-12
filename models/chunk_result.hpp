@@ -13,5 +13,4 @@ struct ChunkResult {
     int invalid_contacts = 0;
 
     std::unordered_map<std::string, std::vector<Contact>> second_name_index;
-    std::unordered_map<std::string, std::vector<Contact>> phone_index;
 };

@@ -45,6 +45,38 @@ void Consumer::run() {
     cout << "Consumer " << id << " finished his task" << endl;
 }
 
+
+string getFirstLetter(string& surname) {
+    if (surname.empty()) {
+        return "";
+    }
+
+    unsigned char first = static_cast<unsigned char>(surname[0]);
+    size_t length;
+
+    if ((first & 0x80) == 0) {
+        length = 1;
+    }
+    else if ((first & 0xE0) == 0xC0) {
+        length = 2;
+    }
+    else if ((first & 0xF0) == 0xE0) {
+        length = 3;
+    }
+    else if ((first & 0xF8) == 0xF0) {
+        length = 4;
+    }
+    else {
+        return "";
+    }
+
+    if (surname.size() < length) {
+        return "";
+    }
+
+    return surname.substr(0, length);
+}
+
 ChunkResult Consumer::processChunk(Chunk& chunk) {
     ChunkResult result;
     result.chunk_id = chunk.id;
@@ -60,8 +92,7 @@ ChunkResult Consumer::processChunk(Chunk& chunk) {
         result.valid_contacts++;
 
         Contact parsed_contact = move(contact.value());
-        result.second_name_index[parsed_contact.second_name].push_back(parsed_contact);
-        result.phone_index[parsed_contact.phone_number].push_back(parsed_contact);
+        result.second_name_index[getFirstLetter(parsed_contact.second_name)].push_back(parsed_contact);
     }
 
     return result;
