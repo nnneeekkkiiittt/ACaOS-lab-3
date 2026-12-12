@@ -48,7 +48,7 @@ int main(int argc, char* argv[]) {
         size_t queue_capacity = parseSize(argv[2], "Queue capacity");
         size_t consumer_count = parseSize(argv[3], "Consumer count");
 
-        const size_t chunk_size = 100;
+        const size_t chunk_size = 2;
 
         blockingQueue<Chunk> task_queue(queue_capacity);
         blockingQueue<ChunkResult> result_queue(queue_capacity);
@@ -100,11 +100,19 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
+        string index_file = "indexes.txt";
+
+        if (!aggregator.saveIndexes(index_file)) {
+            cerr << "Failed to save indexes to file: " << index_file << endl;
+            return 1;
+        }
+
         cout << "\nProcessing completed successfully" << endl;
         cout << "Valid contacts: " << aggregator.getValidContacts() << endl;
         cout << "Invalid contacts: " << aggregator.getInvalidContacts() << endl;
         cout << "Unique surnames: " << aggregator.getUniqueSecondNames() << endl;
         cout << "Unique phone numbers: " << aggregator.getUniquePhones() << endl;
+        cout << "Indexes saved to: " << index_file << endl;
     }
     catch (const exception& e) {
         cerr << "Error: " << e.what() << endl;

@@ -2,6 +2,8 @@
 
 #include <optional>
 #include <utility>
+#include <algorithm>
+#include <fstream>
 
 using namespace std;
 
@@ -62,4 +64,67 @@ const unordered_map<string, vector<Contact>>& Aggregator::getSecondNameIndex() c
 
 const unordered_map<string, vector<Contact>>& Aggregator::getPhoneIndex() const {
     return phone_index;
+}
+
+bool Aggregator::saveIndexes(string& file_path) const {
+    ofstream output(file_path);
+
+    if (!output.is_open()) return false;
+
+    vector<string> second_names;
+
+    for (const auto& entry : second_name_index) {
+        second_names.push_back(entry.first);
+    }
+
+    sort(second_names.begin(), second_names.end());
+
+    output << "========== INDEX BY SECOND_NAME ==========" << endl;
+
+    for (const string& surname : second_names) {
+        const vector<Contact>& contacts = second_name_index.at(surname);
+
+        output << surname << " (" << contacts.size() << "):" << endl;
+
+        for (const Contact& contact : contacts) {
+            output << "    "
+                   << contact.second_name << "; "
+                   << contact.first_name << "; "
+                   << contact.patronymic << "; "
+                   << contact.phone_number << endl;
+        }
+
+        output << endl;
+    }
+
+    output << "======================================" << endl;
+
+    vector<string> phone_numbers;
+
+    for (const auto& entry : phone_index) {
+        phone_numbers.push_back(entry.first);
+    }
+
+    sort(phone_numbers.begin(), phone_numbers.end());
+
+    output << "========== INDEX BY PHONE ==========" << endl;
+
+    for (const string& phone : phone_numbers) {
+        const vector<Contact>& contacts = phone_index.at(phone);
+
+        output << phone << " (" << contacts.size() << "):" << endl;
+
+        for (const Contact& contact : contacts) {
+            output << "    "
+                   << contact.second_name << "; "
+                   << contact.first_name << "; "
+                   << contact.patronymic << endl;
+        }
+
+        output << endl;
+    }
+
+    output << "====================================" << endl;
+
+    return output.good();
 }

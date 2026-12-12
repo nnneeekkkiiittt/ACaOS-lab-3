@@ -60,8 +60,8 @@ ChunkResult Consumer::processChunk(Chunk& chunk) {
         result.valid_contacts++;
 
         Contact parsed_contact = move(contact.value());
-        result.second_name_index[parsed_contact.second_name].push_back(move(parsed_contact));
-        result.phone_index[parsed_contact.phone_number].push_back(move(parsed_contact));
+        result.second_name_index[parsed_contact.second_name].push_back(parsed_contact);
+        result.phone_index[parsed_contact.phone_number].push_back(parsed_contact);
     }
 
     return result;

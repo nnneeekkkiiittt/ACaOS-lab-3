@@ -32,4 +32,6 @@ class Aggregator {
 
         const std::unordered_map<std::string, std::vector<Contact>>& getSecondNameIndex() const;
         const std::unordered_map<std::string, std::vector<Contact>>& getPhoneIndex() const;
+
+        bool saveIndexes(std::string& file_path) const;
 };
